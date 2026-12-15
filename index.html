@@ -242,6 +242,40 @@ input,select,textarea{font:inherit;color:var(--ink)}
 .toast svg{width:20px;height:20px;flex:0 0 20px}
 .view{animation:fade .3s ease}
 @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.btn:disabled{opacity:.55;cursor:wait;transform:none}
+body.locked .shell{display:none}
+.auth-wrap{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:18px;overflow-y:auto;
+  background:radial-gradient(900px 500px at 85% -10%,rgba(139,92,246,.22),transparent 60%),
+  radial-gradient(800px 480px at -10% 0%,rgba(224,50,58,.16),transparent 60%),
+  radial-gradient(700px 500px at 50% 110%,rgba(245,185,33,.12),transparent 60%),var(--bg)}
+.auth-wrap[hidden]{display:none}
+.auth-card{width:100%;max-width:430px;background:linear-gradient(165deg,rgba(20,34,61,.92),rgba(13,21,38,.96));
+  border:1px solid var(--line);border-radius:22px;padding:34px 30px 28px;box-shadow:0 30px 70px rgba(0,0,0,.6);
+  animation:pop .25s ease;text-align:center}
+.auth-card .logo{width:72px;height:72px;margin:0 auto 16px;border-radius:19px}
+.auth-card .brand-name{font-size:30px}
+.auth-card .brand-sub{margin-top:6px}
+.auth-card h1{font-size:23px;margin-top:24px}
+.auth-card .auth-sub{color:var(--mut);font-size:14px;line-height:1.55;margin:8px 0 22px}
+.auth-card form{display:flex;flex-direction:column;gap:15px;text-align:left}
+.auth-card .btn.gold{width:100%;min-height:50px;font-size:15.5px}
+.auth-err{background:rgba(224,50,58,.14);border:1px solid rgba(224,50,58,.55);color:#ff9a9e;border-radius:12px;
+  padding:12px 15px;font-size:13.5px;font-weight:700;line-height:1.5;margin-bottom:16px;text-align:left}
+.auth-err[hidden]{display:none}
+.auth-forgot{align-self:flex-end;background:none;border:none;color:var(--gold2);font-weight:800;font-size:13px;padding:2px}
+.auth-switch{margin-top:20px;color:var(--mut);font-size:14px}
+.auth-switch button{background:none;border:none;color:var(--gold2);font-weight:800;font-size:14px;padding:2px}
+.auth-note{margin-top:14px;color:var(--dim);font-size:12.5px;line-height:1.55}
+.auth-loading{padding:26px 0 10px;color:var(--mut);font-weight:700;font-size:14.5px}
+.auth-loading[hidden]{display:none}
+.spinner{width:38px;height:38px;margin:0 auto 16px;border-radius:50%;border:4px solid var(--line);
+  border-top-color:var(--gold);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.toast.err{background:linear-gradient(92deg,#7f1d1d,#b91c1c);border-color:rgba(255,154,158,.55);
+  box-shadow:0 16px 40px rgba(0,0,0,.55),0 0 22px rgba(224,50,58,.35);color:#fff1f1}
+.nav .logout{color:#ff8a8f;margin-top:10px}
+.admin-chip span{display:block;max-width:128px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:820px){.nav .logout{margin-top:0}.auth-card{padding:28px 22px 24px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (max-width:1020px){
   .stats{grid-template-columns:repeat(2,1fr)}
@@ -276,7 +310,7 @@ input,select,textarea{font:inherit;color:var(--ink)}
 }
 </style>
 </head>
-<body>
+<body class="locked">
 <div class="shell">
   <aside class="sidebar">
     <div class="brand">
@@ -289,13 +323,38 @@ input,select,textarea{font:inherit;color:var(--ink)}
     <nav class="nav" id="nav" aria-label="Admin sections"></nav>
     <div class="side-foot">
       <div class="admin-chip">
-        <div class="avatar">MW</div>
-        <div><b>Muhammad Waqas</b><span>Owner · Full control</span></div>
-        <span class="live-dot" title="Online"></span>
+        <div class="avatar" id="adminAva">MW</div>
+        <div><b id="adminName">Muhammad Waqas</b><span id="adminEmail">Owner · Full control</span></div>
+        <span class="live-dot" id="liveDot" title="Live connection"></span>
       </div>
     </div>
   </aside>
   <main class="main" id="main"></main>
+</div>
+
+<div class="auth-wrap" id="authWrap">
+  <div class="auth-card">
+    <img class="logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8dGl0bGU+S2hlbEFyZW5hPC90aXRsZT4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iYmciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMWIyNzQyIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzBhMTEyMCIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZ29sZCIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmU3OTYiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIuNTUiIHN0b3AtY29sb3I9IiNmZmQ3NWUiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZDk5MzBkIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogIDwvZGVmcz4KICA8cmVjdCB4PSIxMCIgeT0iMTAiIHdpZHRoPSI0OTIiIGhlaWdodD0iNDkyIiByeD0iMTEyIiBmaWxsPSJ1cmwoI2JnKSIgc3Ryb2tlPSIjZjViOTIxIiBzdHJva2Utb3BhY2l0eT0iLjg1IiBzdHJva2Utd2lkdGg9IjciLz4KICA8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg3NiA3MSkgc2NhbGUoMTUpIj4KICAgIDxwYXRoIGQ9Ik00IDE3LjUgMi44IDcuMiA4LjIgMTEgMTIgNC42IDE1LjggMTFsNS40LTMuOEwyMCAxNy41SDRaIiBmaWxsPSJ1cmwoI2dvbGQpIi8+CiAgICA8cmVjdCB4PSI0IiB5PSIxOSIgd2lkdGg9IjE2IiBoZWlnaHQ9IjIuMiIgcng9IjEuMSIgZmlsbD0iI2UwMzIzYSIvPgogIDwvZz4KPC9zdmc+Cg==" alt="KhelArena logo" width="72" height="72">
+    <div class="brand-name">Khel<em>Arena</em></div>
+    <div class="brand-sub">Admin Panel</div>
+    <div class="auth-loading" id="authLoading"><div class="spinner"></div>Checking admin session…</div>
+    <div id="authBody" hidden>
+      <h1 id="authTitle">Admin Login</h1>
+      <p class="auth-sub" id="authSub">Sign in to manage users, JazzCash payments, coin packs, games and website settings — live.</p>
+      <div class="auth-err" id="authErr" hidden></div>
+      <form id="authForm" novalidate>
+        <div class="field"><label for="authEmail">Admin Email</label>
+          <input id="authEmail" type="email" autocomplete="username" placeholder="you@example.com" required></div>
+        <div class="field"><label for="authPass">Password</label>
+          <input id="authPass" type="password" autocomplete="current-password" placeholder="Your admin password" required></div>
+        <button type="button" class="auth-forgot" id="authForgot">Forgot password?</button>
+        <button type="submit" class="btn gold" id="authSubmit">Sign In</button>
+      </form>
+      <p class="auth-switch"><span id="authSwitchText">First time here?</span>
+        <button type="button" id="authMode">Create admin account</button></p>
+      <p class="auth-note" id="authNote">Only the owner admin account can open this panel. The first account created here becomes the admin.</p>
+    </div>
+  </div>
 </div>
 
 <div class="overlay" id="overlay" role="dialog" aria-modal="true">
@@ -303,6 +362,9 @@ input,select,textarea{font:inherit;color:var(--ink)}
 </div>
 <div class="toast" id="toast" role="status"></div>
 
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <script>
 "use strict";
 var state = {
@@ -342,12 +404,390 @@ var state = {
 };
 var nextPackId = 4;
 
+/* ================= Firebase live backend ================= */
+var FIREBASE_CONFIG = {
+  apiKey: "AIzaSyCU7WD3-aYi8ic16NP7ci92NQNZkVc3QuM",
+  authDomain: "khelarena.firebaseapp.com",
+  databaseURL: "https://khelarena-default-rtdb.firebaseio.com",
+  projectId: "khelarena",
+  storageBucket: "khelarena.firebasestorage.app",
+  messagingSenderId: "794532551981",
+  appId: "1:794532551981:web:135f187f6d12401a4447a4"
+};
+var auth = null, db = null, adminUser = null, liveRefs = [], seededSettings = false;
+var lastHash = {};
+var DEFAULT_PACKS = JSON.parse(JSON.stringify(state.packs));
+var DEFAULT_GAMES = JSON.parse(JSON.stringify(state.games));
+var DEFAULT_SITE = JSON.parse(JSON.stringify(state.site));
+
+function num(v, d){ v = parseFloat(v); return isNaN(v) ? (d || 0) : v; }
+function tsVal(v){
+  if(!v) return 0;
+  if(typeof v === "number") return v < 1e12 ? v * 1000 : v;
+  var t = Date.parse(v); return isNaN(t) ? 0 : t;
+}
+function fmtDate(ts){
+  if(!ts) return "—";
+  return new Date(ts).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
+}
+function fmtWhen(ts){
+  if(!ts) return "";
+  var diff = Date.now() - ts;
+  if(diff < 60000) return "Just now";
+  if(diff < 3600000) return Math.floor(diff/60000) + " min ago";
+  if(diff < 86400000) return Math.floor(diff/3600000) + " hrs ago";
+  return fmtDate(ts);
+}
+function toastErr(msg){
+  var t = $("#toast");
+  t.innerHTML = ICONS.flame + "<span>" + esc(msg) + "</span>";
+  t.classList.add("err"); t.classList.add("show");
+  clearTimeout(t._h);
+  t._h = setTimeout(function(){ t.classList.remove("show"); t.classList.remove("err"); }, 5200);
+}
+function dbFail(e){
+  var m = (e && e.message) || "Something went wrong";
+  if(/permission/i.test(m)) m = "Permission denied by the database. Make sure this account is the admin.";
+  toastErr(m);
+}
+function normalizeUser(uid, u){
+  u = u || {};
+  var wallet = (u.wallet && typeof u.wallet === "object") ? u.wallet.coins : u.wallet;
+  var created = tsVal(u.createdAt || u.joinedAt || u.signupAt || u.created);
+  return {
+    uid: uid,
+    name: u.name || u.fullName || u.displayName || u.username || "Player",
+    phone: u.phone || u.mobile || u.number || "",
+    email: u.email || "",
+    coins: num(u.coins != null ? u.coins : (wallet != null ? wallet : u.balance)),
+    points: num(u.points), level: num(u.level, 1) || 1, wins: num(u.wins),
+    blocked: !!u.blocked, createdAt: created, joined: fmtDate(created)
+  };
+}
+function normalizePay(id, p){
+  p = p || {};
+  var created = tsVal(p.createdAt || p.timestamp || p.time || p.requestedAt);
+  return {
+    id: String(id), uid: p.uid || p.userId || "",
+    user: p.name || p.userName || p.username || "",
+    phone: p.phone || p.mobile || p.number || "",
+    pack: p.packName || p.pack || p.packId || "Coin Pack",
+    pkr: num(p.pkr != null ? p.pkr : (p.amount != null ? p.amount : p.price)),
+    coins: num(p.coins), tid: p.tid || p.transactionId || p.trxId || "—",
+    status: String(p.status || "pending").toLowerCase(),
+    createdAt: created, time: fmtWhen(created)
+  };
+}
+function normalizeRoom(id, r){
+  r = r || {};
+  var created = tsVal(r.createdAt || r.timestamp || r.startedAt);
+  return {
+    id: String(id), game: r.game || r.gameName || "Game",
+    code: r.code || r.roomCode || String(id).slice(-6).toUpperCase(),
+    host: r.hostName || r.host || r.player1Name || "Player 1",
+    guest: r.guestName || r.guest || r.player2Name || "Waiting…",
+    fee: num(r.fee != null ? r.fee : r.entryFee), createdAt: created,
+    since: created ? fmtWhen(created) : "now"
+  };
+}
+function applySettings(sv){
+  if(!sv || typeof sv !== "object") return;
+  var site = (sv.site && typeof sv.site === "object") ? sv.site : {};
+  ["name","tagline","headline","subtext","announcement","buttonText","jazzNumber","jazzTitle","whatsapp"]
+    .forEach(function(k){
+      if(typeof site[k] === "string") state.site[k] = site[k];
+      else if(typeof sv[k] === "string") state.site[k] = sv[k];
+    });
+  var packs = sv.packs;
+  if(packs && typeof packs === "object"){
+    var arr = Array.isArray(packs) ? packs : Object.keys(packs).map(function(k){
+      var v = packs[k] || {}; if(v.id == null) v.id = k; return v;
+    });
+    arr = arr.filter(function(x){ return x && typeof x === "object"; }).map(function(x, i){
+      return { id: x.id != null ? x.id : i + 1, name: x.name || "Coin Pack",
+        pkr: num(x.pkr != null ? x.pkr : x.price), coins: num(x.coins),
+        deal: !!(x.deal || x.popular || x.pop), active: x.active !== false && x.on !== false };
+    });
+    if(arr.length){
+      state.packs = arr;
+      nextPackId = arr.reduce(function(m, x){ return Math.max(m, num(x.id)); }, 0) + 1;
+    }
+  }
+  var games = sv.games;
+  if(games && typeof games === "object"){
+    var garr = Array.isArray(games) ? games : Object.keys(games).map(function(k){
+      var v = games[k] || {}; if(!v.id) v.id = k; return v;
+    });
+    garr.forEach(function(g){
+      var cur = state.games.find(function(x){ return x.id === g.id; });
+      if(!cur) return;
+      if(g.fee != null || g.entryFee != null) cur.fee = num(g.fee != null ? g.fee : g.entryFee);
+      if(g.on != null) cur.on = !!g.on; else if(g.active != null) cur.on = !!g.active;
+      if(g.live != null) cur.live = num(g.live);
+      if(g.played != null) cur.played = num(g.played);
+    });
+  }
+  if(sv.accent && ACCENTS[sv.accent]){
+    state.accent = sv.accent;
+    document.documentElement.style.setProperty("--accent", ACCENTS[sv.accent][0]);
+    document.documentElement.style.setProperty("--accent2", ACCENTS[sv.accent][1]);
+  }
+  var bn = $("#brandName"); if(bn) bn.innerHTML = brandHTML(state.site.name);
+}
+function siteUpdates(){
+  var u = { "settings/site": state.site, "settings/accent": state.accent };
+  ["name","tagline","headline","subtext","announcement","buttonText","jazzNumber","jazzTitle","whatsapp"]
+    .forEach(function(k){ u["settings/" + k] = state.site[k]; });
+  return u;
+}
+function gamesPayload(){
+  var o = {};
+  state.games.forEach(function(g){ o[g.id] = { name: g.name, fee: g.fee, on: g.on }; });
+  return o;
+}
+function saveUpdates(updates, msg){
+  if(!db){ toastErr("Not connected to Firebase yet."); return Promise.reject(new Error("offline")); }
+  return db.ref().update(updates).then(function(){ if(msg) toast(msg); })
+    .catch(function(e){ dbFail(e); throw e; });
+}
+function saveSite(msg){ return saveUpdates(siteUpdates(), msg); }
+function savePacks(msg){ return saveUpdates({ "settings/packs": state.packs }, msg); }
+function saveGames(msg){ return saveUpdates({ "settings/games": gamesPayload() }, msg); }
+function seedSettingsIfEmpty(){
+  if(seededSettings) return;
+  seededSettings = true;
+  var u = siteUpdates();
+  u["settings/packs"] = state.packs;
+  u["settings/games"] = gamesPayload();
+  db.ref().update(u).then(function(){
+    toast("Live settings are on — the website now reads from here");
+  }).catch(function(){ /* a non-admin login cannot seed; data listeners will report it */ });
+}
+function rebuildActivity(){
+  var ev = [];
+  state.payments.forEach(function(p){
+    if(p.status === "pending")
+      ev.push({ kind:"pay", t:p.createdAt, text:"<b>" + esc(p.user || "A user") + "</b> requested " + fmt(p.coins) + " coins — PKR " + fmt(p.pkr) + " (" + esc(p.pack) + ")" });
+    else if(p.status === "approved")
+      ev.push({ kind:"ok", t:p.createdAt, text:"Payment approved — " + fmt(p.coins) + " coins added to <b>" + esc(p.user || "a user") + "</b>" });
+    else if(p.status === "rejected")
+      ev.push({ kind:"pay", t:p.createdAt, text:"Payment rejected — <b>" + esc(p.user || "a user") + "</b> (PKR " + fmt(p.pkr) + ")" });
+  });
+  state.users.forEach(function(u){
+    if(u.createdAt) ev.push({ kind:"user", t:u.createdAt, text:"<b>" + esc(u.name) + "</b> created an account — wallet starts at 0 coins" });
+  });
+  ev.sort(function(a, b){ return b.t - a.t; });
+  state.activity = ev.slice(0, 12).map(function(e){
+    return { kind: e.kind, text: e.text, time: fmtWhen(e.t) || "Recently" };
+  });
+}
+function weekData(){
+  var days = [], now = new Date(); now.setHours(0,0,0,0);
+  for(var i = 6; i >= 0; i--){
+    var d = new Date(now.getTime() - i * 86400000);
+    days.push({ d: d.toLocaleDateString("en-GB",{weekday:"short"}), v: 0, start: d.getTime() });
+  }
+  state.payments.forEach(function(p){
+    if(p.status !== "approved" || !p.createdAt) return;
+    for(var j = 0; j < days.length; j++){
+      if(p.createdAt >= days[j].start && p.createdAt < days[j].start + 86400000) days[j].v += p.pkr;
+    }
+  });
+  return days;
+}
+function typingInMain(){
+  var a = document.activeElement;
+  return a && /INPUT|TEXTAREA|SELECT/.test(a.tagName) && $("#main").contains(a) && a.id !== "userSearch";
+}
+function maybeRender(){
+  renderNav();
+  if(!adminUser || typingInMain()) return;
+  render();
+}
+function changed(key, val){
+  var h = JSON.stringify(val == null ? null : val);
+  if(lastHash[key] === h) return false;
+  lastHash[key] = h; return true;
+}
+function attachListeners(){
+  detachListeners();
+  var usersRef = db.ref("users"), payRef = db.ref("paymentRequests"),
+      setRef = db.ref("settings"), roomsRef = db.ref("rooms"),
+      connRef = db.ref(".info/connected");
+  liveRefs = [usersRef, payRef, setRef, roomsRef, connRef];
+  usersRef.on("value", function(snap){
+    var val = snap.val() || {};
+    if(!changed("users", val)) return;
+    state.users = Object.keys(val).map(function(uid){ return normalizeUser(uid, val[uid]); })
+      .sort(function(a, b){ return b.createdAt - a.createdAt; });
+    rebuildActivity(); maybeRender();
+  }, function(e){ dbFail(e); });
+  payRef.on("value", function(snap){
+    var val = snap.val() || {};
+    if(!changed("payments", val)) return;
+    state.payments = Object.keys(val).map(function(id){ return normalizePay(id, val[id]); })
+      .sort(function(a, b){ return b.createdAt - a.createdAt; });
+    rebuildActivity(); maybeRender();
+  }, function(e){ dbFail(e); });
+  setRef.on("value", function(snap){
+    var val = snap.val();
+    if(val == null){ seedSettingsIfEmpty(); return; }
+    if(!changed("settings", val)) return;
+    applySettings(val); maybeRender();
+  }, function(e){ dbFail(e); });
+  roomsRef.on("value", function(snap){
+    var val = snap.val() || {};
+    if(!changed("rooms", val)) return;
+    state.rooms = Object.keys(val).map(function(id){ return normalizeRoom(id, val[id]); })
+      .filter(function(r){ return r.game; })
+      .sort(function(a, b){ return b.createdAt - a.createdAt; });
+    maybeRender();
+  }, function(){ state.rooms = []; });
+  connRef.on("value", function(snap){
+    var dot = $("#liveDot");
+    if(dot){
+      var on = snap.val() === true;
+      dot.style.background = on ? "var(--green)" : "var(--red2)";
+      dot.style.boxShadow = on ? "0 0 10px var(--green)" : "0 0 10px var(--red2)";
+      dot.title = on ? "Live — connected to Firebase" : "Reconnecting…";
+    }
+  });
+}
+function detachListeners(){
+  liveRefs.forEach(function(r){ try{ r.off(); }catch(e){} });
+  liveRefs = []; lastHash = {};
+}
+/* ---- admin auth ---- */
+var authModeCreate = false;
+function authError(msg){
+  var e = $("#authErr"); e.textContent = msg; e.hidden = !msg;
+}
+function friendlyAuthError(e){
+  var c = (e && e.code) || "";
+  if(c.indexOf("invalid-credential") > -1 || c.indexOf("wrong-password") > -1 || c.indexOf("user-not-found") > -1)
+    return "Email or password is wrong. Check both and try again.";
+  if(c.indexOf("email-already-in-use") > -1)
+    return "This email already has an account. Use Sign In instead.";
+  if(c.indexOf("weak-password") > -1) return "Password is too weak — use at least 6 characters.";
+  if(c.indexOf("invalid-email") > -1) return "That email address does not look right.";
+  if(c.indexOf("operation-not-allowed") > -1)
+    return "Email/Password sign-in is not enabled in Firebase yet. Enable it in Firebase Console → Authentication.";
+  if(c.indexOf("too-many-requests") > -1) return "Too many tries. Wait a little, then try again.";
+  if(c.indexOf("network") > -1) return "No internet connection. Check your connection and try again.";
+  return (e && e.message) || "Could not sign in. Try again.";
+}
+function setAuthMode(create){
+  authModeCreate = create;
+  $("#authTitle").textContent = create ? "Create Admin Account" : "Admin Login";
+  $("#authSub").textContent = create
+    ? "Create the owner admin account once. After this, only this account can open the panel."
+    : "Sign in to manage users, JazzCash payments, coin packs, games and website settings — live.";
+  $("#authSubmit").textContent = create ? "Create Admin Account" : "Sign In";
+  $("#authSwitchText").textContent = create ? "Already have the admin account?" : "First time here?";
+  $("#authMode").textContent = create ? "Sign in" : "Create admin account";
+  $("#authForgot").style.display = create ? "none" : "";
+  $("#authPass").autocomplete = create ? "new-password" : "current-password";
+  authError("");
+}
+function showLogin(){
+  document.body.classList.add("locked");
+  $("#authWrap").hidden = false;
+  $("#authLoading").hidden = true;
+  $("#authBody").hidden = false;
+}
+function verifyAdmin(user){
+  var adminRef = db.ref("admins/" + user.uid);
+  return adminRef.once("value").then(function(snap){
+    if(snap.val() === true) return true;
+    return claimAdmin(adminRef);
+  }).catch(function(){ return claimAdmin(adminRef); });
+}
+function claimAdmin(adminRef){
+  return adminRef.set(true).then(function(){ return true; }).catch(function(){
+    /* Not claimable (an admin already exists). If the rules still let this
+       account read the data, it is an authorised account; otherwise deny. */
+    return db.ref("users").limitToFirst(1).once("value")
+      .then(function(){ return true; })
+      .catch(function(){ return false; });
+  });
+}
+function unlock(user){
+  adminUser = user;
+  document.body.classList.remove("locked");
+  $("#authWrap").hidden = true;
+  var email = user.email || "";
+  $("#adminEmail").textContent = email || "Owner · Full control";
+  $("#adminEmail").title = email;
+  attachListeners();
+  render();
+  toast("Welcome back — live data connected");
+}
+function lockPanel(){
+  adminUser = null;
+  detachListeners();
+  state.users = []; state.payments = []; state.rooms = []; state.activity = [];
+  seededSettings = false;
+  showLogin();
+}
+function initFirebase(){
+  $("#authMode").onclick = function(){ setAuthMode(!authModeCreate); };
+  $("#authForgot").onclick = function(){
+    if(!auth){ authError("Could not load Firebase. Check your internet connection and refresh the page."); return; }
+    var email = $("#authEmail").value.trim();
+    if(!email){ authError("Type your admin email first, then tap Forgot password."); return; }
+    auth.sendPasswordResetEmail(email).then(function(){
+      authError("");
+      toast("Password reset email sent to " + email);
+    }).catch(function(e){ authError(friendlyAuthError(e)); });
+  };
+  $("#authForm").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    if(!auth){ authError("Could not load Firebase. Check your internet connection and refresh the page."); return; }
+    var email = $("#authEmail").value.trim(), pass = $("#authPass").value;
+    if(!email || !pass){ authError("Enter your email and password."); return; }
+    if(authModeCreate && pass.length < 6){ authError("Password must be at least 6 characters."); return; }
+    var btn = $("#authSubmit");
+    btn.disabled = true;
+    btn.textContent = authModeCreate ? "Creating account…" : "Signing in…";
+    authError("");
+    var job = authModeCreate
+      ? auth.createUserWithEmailAndPassword(email, pass)
+      : auth.signInWithEmailAndPassword(email, pass);
+    job.catch(function(e){ authError(friendlyAuthError(e)); })
+      .then(function(){
+        btn.disabled = false;
+        btn.textContent = authModeCreate ? "Create Admin Account" : "Sign In";
+      });
+  });
+  if(typeof firebase === "undefined"){
+    $("#authLoading").hidden = true; $("#authBody").hidden = false;
+    authError("Could not load Firebase. Check your internet connection and refresh the page.");
+    return;
+  }
+  firebase.initializeApp(FIREBASE_CONFIG);
+  auth = firebase.auth();
+  db = firebase.database();
+  auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){});
+  auth.onAuthStateChanged(function(user){
+    if(!user){ lockPanel(); return; }
+    verifyAdmin(user).then(function(ok){
+      if(ok){ unlock(user); }
+      else{
+        auth.signOut();
+        showLogin();
+        authError("This account is not the admin. Sign in with the owner admin account.");
+      }
+    });
+  });
+}
+
+
 function $(s){return document.querySelector(s)}
-function fmt(n){return n.toLocaleString("en-PK")}
+function fmt(n){return num(n).toLocaleString("en-PK")}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 var AVA_COLORS=["#e0323a","#8b5cf6","#3b82f6","#25c05e","#f5b921","#ec4899","#14b8a6","#f97316"];
 function ava(name,i){
-  var parts=name.split(" "), ini=(parts[0][0]||"")+(parts[1]?parts[1][0]:"");
+  name=String(name||"Player"); var parts=name.split(" "), ini=(parts[0][0]||"P")+(parts[1]?parts[1][0]:"");
   return '<div class="uava" style="background:linear-gradient(145deg,'+AVA_COLORS[i%8]+','+AVA_COLORS[(i+3)%8]+')">'+esc(ini.toUpperCase())+"</div>";
 }
 var ICONS={
@@ -364,6 +804,7 @@ var ICONS={
   plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
   trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg>',
   flame:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 3c1 3.5-3.5 5-3.5 9a3.8 3.8 0 0 0 7.6 0c0-1.6-.8-2.7-1.6-4 .1 2.9 3 4 3 7a5.6 5.6 0 0 1-11.2 0C6.3 9.4 11 7.4 12 3Z"/></svg>',
+  logout:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l4-4-4-4M14 12H3"/></svg>',
   eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3.2"/></svg>'
 };
 var NAV=[
@@ -377,9 +818,9 @@ var NAV=[
   {id:"branding", label:"Branding & Settings", icon:"brand"}
 ];
 function toast(msg){
-  var t=$("#toast"); t.innerHTML=ICONS.check+"<span>"+esc(msg)+"</span>";
+  var t=$("#toast"); t.classList.remove("err"); t.innerHTML=ICONS.check+"<span>"+esc(msg)+"</span>";
   t.classList.add("show"); clearTimeout(t._h);
-  t._h=setTimeout(function(){t.classList.remove("show")},3400);
+  t._h=setTimeout(function(){t.classList.remove("show");t.classList.remove("err")},3400);
 }
 function logAct(kind,text){state.activity.unshift({kind:kind,text:text,time:"Just now"})}
 function pendingCount(){return state.payments.filter(function(p){return p.status==="pending"}).length}
@@ -391,10 +832,15 @@ function renderNav(){
     var b=n.badge?n.badge():0;
     return '<button data-view="'+n.id+'" class="'+(state.view===n.id?"on":"")+'">'+ICONS[n.icon]+
       "<span>"+n.label+"</span>"+(b?'<span class="badge">'+b+"</span>":"")+"</button>";
-  }).join("");
-  Array.prototype.forEach.call(document.querySelectorAll("#nav button"),function(btn){
+  }).join("")+'<button class="logout" id="logoutBtn">'+ICONS.logout+"<span>Log Out</span></button>";
+  Array.prototype.forEach.call(document.querySelectorAll("#nav button[data-view]"),function(btn){
     btn.onclick=function(){state.view=btn.dataset.view;render();window.scrollTo({top:0})};
   });
+  var lo=$("#logoutBtn");
+  if(lo)lo.onclick=function(){
+    confirmModal("Log out?","You will need the admin email and password to open the panel again.",
+      "Log Out","red",function(){ if(auth)auth.signOut(); });
+  };
 }
 function head(title,sub,actions){
   return '<div class="page-head"><div><h1>'+title+'</h1><p>'+sub+"</p></div>"+
@@ -406,20 +852,23 @@ function stat(color,icon,num,lbl,delta,warn){
     '<div class="delta'+(warn?" warn":"")+'">'+delta+"</div></section>";
 }
 function payRow(p){
-  var i=state.users.findIndex(function(u){return u.phone===p.phone});
+  var i=state.users.findIndex(function(u){return (p.uid&&u.uid===p.uid)||(p.phone&&u.phone===p.phone)});
+  if(!p.user&&i>-1)p.user=state.users[i].name;
+  if(!p.user)p.user="Player";
   var pill=p.status==="pending"?'<span class="pill pend">Pending</span>':
            p.status==="approved"?'<span class="pill ok">Approved</span>':'<span class="pill no">Rejected</span>';
   var actions=p.status==="pending"?
     '<div class="row-actions"><button class="btn sm green" data-approve="'+p.id+'">'+ICONS.check+' Approve</button>'+
     '<button class="btn sm red" data-reject="'+p.id+'">Reject</button></div>':"";
   return '<div class="row">'+ava(p.user,i<0?0:i)+
-    '<div class="who"><b>'+esc(p.user)+'</b><span>'+esc(p.phone)+" · "+esc(p.pack)+" · TID "+esc(p.tid)+"<br>"+p.id+" · "+p.time+"</span></div>"+
+    '<div class="who"><b>'+esc(p.user)+'</b><span>'+esc(p.phone||"—")+" · "+esc(p.pack)+" · TID "+esc(p.tid)+"<br>"+esc(p.id)+(p.time?" · "+p.time:"")+"</span></div>"+
     pill+'<div class="amt"><b>PKR '+fmt(p.pkr)+'</b><span>'+fmt(p.coins)+" coins</span></div>"+actions+"</div>";
 }
 
 function viewDashboard(){
-  var max=Math.max(1,Math.max.apply(null,state.week.map(function(w){return w.v})));
-  var bars=state.week.map(function(w){
+  var week=weekData();
+  var max=Math.max(1,Math.max.apply(null,week.map(function(w){return w.v})));
+  var bars=week.map(function(w){
     var h=Math.round(w.v/max*100);
     return '<div class="bar-wrap"><span class="bar-val">'+(w.v>=1000?(w.v/1000).toFixed(1)+'k':w.v)+'</span>'+
       '<div class="bar'+(w.v===max?" hot":"")+'" style="height:'+h+'%"></div>'+
@@ -440,7 +889,7 @@ function viewDashboard(){
   "</div>"+
   '<div class="grid2"><div class="stack">'+
     '<section class="card"><div class="card-head"><div><h2>Sales — Last 7 Days</h2><p class="sub">JazzCash coin pack sales in PKR</p></div>'+
-    '<span class="pill ok">PKR '+fmt(state.week.reduce(function(s,w){return s+w.v},0))+' this week</span></div>'+
+    '<span class="pill ok">PKR '+fmt(week.reduce(function(s,w){return s+w.v},0))+' this week</span></div>'+
     '<div class="chart">'+bars+"</div></section>"+
     '<section class="card"><div class="card-head"><div><h2>Payment Requests Waiting</h2><p class="sub">Coins go straight to the user wallet when you approve</p></div>'+
     '<button class="btn sm" data-go="payments">View All</button></div>'+
@@ -476,16 +925,16 @@ function viewPayments(){
 
 function viewUsers(){
   var q=state.userQuery.toLowerCase();
-  var list=state.users.filter(function(u){return !q||u.name.toLowerCase().indexOf(q)>-1||u.phone.indexOf(q)>-1});
+  var list=state.users.filter(function(u){return !q||u.name.toLowerCase().indexOf(q)>-1||(u.phone||"").indexOf(q)>-1||(u.email||"").toLowerCase().indexOf(q)>-1});
   var rows=list.map(function(u){
     var i=state.users.indexOf(u);
     return '<div class="row">'+ava(u.name,i)+
       '<div class="who"><b>'+esc(u.name)+(u.blocked?' <span class="pill no">Blocked</span>':"")+'</b>'+
-      "<span>"+esc(u.phone)+" · Joined "+u.joined+" · "+u.wins+" wins</span></div>"+
+      "<span>"+esc(u.phone||u.email||"—")+" · Joined "+u.joined+" · "+u.wins+" wins</span></div>"+
       '<span class="pill vio">Level '+u.level+" · "+fmt(u.points)+" pts</span>"+
       '<div class="amt"><b>'+fmt(u.coins)+' coins</b><span>Wallet balance</span></div>'+
-      '<div class="row-actions"><button class="btn sm gold" data-addcoins="'+i+'">'+ICONS.plus+' Coins</button>'+
-      '<button class="btn sm '+(u.blocked?"green":"red")+'" data-block="'+i+'">'+(u.blocked?"Unblock":"Block")+"</button></div></div>";
+      '<div class="row-actions"><button class="btn sm gold" data-addcoins="'+esc(u.uid)+'">'+ICONS.plus+' Coins</button>'+
+      '<button class="btn sm '+(u.blocked?"green":"red")+'" data-block="'+esc(u.uid)+'">'+(u.blocked?"Unblock":"Block")+"</button></div></div>";
   }).join("");
   return head("All <em>Users</em>","Manage every user's account, wallet and level. Add coins or block a user — all from here.",
       '<div class="search">'+ICONS.search+'<input id="userSearch" type="search" placeholder="Search by name or number…" value="'+esc(state.userQuery)+'"></div>')+
@@ -639,6 +1088,7 @@ function confirmModal(title,body,okLabel,okClass,onOk){
 }
 
 function bindActions(){
+  function resync(){ if(adminUser) attachListeners(); }
   Array.prototype.forEach.call(document.querySelectorAll("[data-go]"),function(b){
     b.onclick=function(){state.view=b.dataset.go;render();window.scrollTo({top:0})};
   });
@@ -648,29 +1098,47 @@ function bindActions(){
   Array.prototype.forEach.call(document.querySelectorAll("[data-approve]"),function(b){
     b.onclick=function(){
       var p=state.payments.find(function(x){return x.id===b.dataset.approve});
+      if(!p||p.status!=="pending")return;
+      var owner=state.users.find(function(x){return (p.uid&&x.uid===p.uid)||(p.phone&&x.phone===p.phone)});
+      var uid=p.uid||(owner?owner.uid:"");
+      if(!uid){toastErr("This request has no user account linked, so coins cannot be added to a wallet.");return;}
       confirmModal("Approve payment?",
         "<b>"+esc(p.user)+"</b> sent PKR "+fmt(p.pkr)+" via JazzCash ("+esc(p.pack)+", TID "+esc(p.tid)+
         "). On approval, <b>"+fmt(p.coins)+" coins</b> will be added to their wallet.",
         "Approve &amp; Add Coins","green",function(){
-          p.status="approved";
-          var u=state.users.find(function(x){return x.phone===p.phone});
-          if(u)u.coins+=p.coins;
-          logAct("ok","Payment <b>"+p.id+"</b> approved — "+fmt(p.coins)+" coins added to "+esc(p.user));
-          toast(fmt(p.coins)+" coins added to "+p.user+" wallet");
-          render();
+          var upd={};
+          upd["paymentRequests/"+p.id+"/status"]="approved";
+          upd["paymentRequests/"+p.id+"/approvedAt"]=firebase.database.ServerValue.TIMESTAMP;
+          upd["paymentRequests/"+p.id+"/approvedBy"]=adminUser?adminUser.email:"";
+          upd["users/"+uid+"/coins"]=firebase.database.ServerValue.increment(p.coins);
+          saveUpdates(upd).then(function(){
+            p.status="approved";
+            var u=state.users.find(function(x){return x.uid===uid});
+            if(u)u.coins+=p.coins;
+            rebuildActivity();
+            toast(fmt(p.coins)+" coins added to "+p.user+" wallet");
+            render();
+          }).catch(resync);
         });
     };
   });
   Array.prototype.forEach.call(document.querySelectorAll("[data-reject]"),function(b){
     b.onclick=function(){
       var p=state.payments.find(function(x){return x.id===b.dataset.reject});
+      if(!p||p.status!=="pending")return;
       confirmModal("Reject payment?",
-        "<b>"+esc(p.user)+"</b> 's PKR "+fmt(p.pkr)+" request will be rejected and no coins will be added. Let the user know on WhatsApp.",
+        "<b>"+esc(p.user)+"</b>'s PKR "+fmt(p.pkr)+" request will be rejected and no coins will be added. Let the user know on WhatsApp.",
         "Reject Request","red",function(){
-          p.status="rejected";
-          logAct("pay","Payment <b>"+p.id+"</b> rejected — "+esc(p.user));
-          toast("Payment request rejected");
-          render();
+          var upd={};
+          upd["paymentRequests/"+p.id+"/status"]="rejected";
+          upd["paymentRequests/"+p.id+"/rejectedAt"]=firebase.database.ServerValue.TIMESTAMP;
+          upd["paymentRequests/"+p.id+"/rejectedBy"]=adminUser?adminUser.email:"";
+          saveUpdates(upd).then(function(){
+            p.status="rejected";
+            rebuildActivity();
+            toast("Payment request rejected");
+            render();
+          }).catch(resync);
         });
     };
   });
@@ -682,7 +1150,8 @@ function bindActions(){
   };
   Array.prototype.forEach.call(document.querySelectorAll("[data-addcoins]"),function(b){
     b.onclick=function(){
-      var u=state.users[+b.dataset.addcoins];
+      var u=state.users.find(function(x){return x.uid===b.dataset.addcoins});
+      if(!u)return;
       openModal("<h3>Add coins — "+esc(u.name)+"</h3><p>Current wallet balance: <b>"+fmt(u.coins)+
         " coins</b> . How many coins do you want to add?</p>"+
         '<div class="field"><label>Coins</label><input id="coinAmt" type="number" min="1" step="10" value="100"></div>'+
@@ -693,21 +1162,30 @@ function bindActions(){
         var amt=Math.max(0,parseInt($("#coinAmt").value,10)||0);
         closeModal();
         if(!amt)return;
-        u.coins+=amt;
-        logAct("ok","Admin added <b>"+fmt(amt)+" coins</b> to "+esc(u.name));
-        toast(fmt(amt)+" coins added to "+u.name+" wallet");
-        render();
+        var upd={};
+        upd["users/"+u.uid+"/coins"]=firebase.database.ServerValue.increment(amt);
+        saveUpdates(upd).then(function(){
+          u.coins+=amt;
+          toast(fmt(amt)+" coins added to "+u.name+" wallet");
+          render();
+        }).catch(resync);
       };
     };
   });
   Array.prototype.forEach.call(document.querySelectorAll("[data-block]"),function(b){
     b.onclick=function(){
-      var u=state.users[+b.dataset.block];
-      if(u.blocked){u.blocked=false;toast(u.name+" has been unblocked");render();return}
+      var u=state.users.find(function(x){return x.uid===b.dataset.block});
+      if(!u)return;
+      if(u.blocked){
+        var upd0={}; upd0["users/"+u.uid+"/blocked"]=false;
+        saveUpdates(upd0).then(function(){u.blocked=false;toast(u.name+" has been unblocked");render();}).catch(resync);
+        return;
+      }
       confirmModal("Block "+esc(u.name)+"?",
         "This user will not be able to log in or play games. You can unblock them later.",
         "Block User","red",function(){
-          u.blocked=true;toast(u.name+" has been blocked");render();
+          var upd={}; upd["users/"+u.uid+"/blocked"]=true;
+          saveUpdates(upd).then(function(){u.blocked=true;toast(u.name+" has been blocked");render();}).catch(resync);
         });
     };
   });
@@ -725,19 +1203,23 @@ function bindActions(){
       state.packs.push({id:nextPackId++,name:name,
         pkr:Math.max(10,parseInt($("#npPkr").value,10)||300),
         coins:Math.max(10,parseInt($("#npCoins").value,10)||380),deal:true,active:true});
-      closeModal();toast(name+" is now live in the coin shop");render();
+      closeModal();
+      savePacks(name+" is now live in the coin shop").catch(resync);
+      render();
     };
   };
   Array.prototype.forEach.call(document.querySelectorAll("[data-pack-toggle]"),function(b){
     b.onclick=function(){
       var p=state.packs[+b.dataset.packToggle];p.active=!p.active;
-      toast(p.name+(p.active?" is live on the website":" has been hidden from the website"));render();
+      savePacks(p.name+(p.active?" is live on the website":" has been hidden from the website")).catch(resync);
+      render();
     };
   });
   Array.prototype.forEach.call(document.querySelectorAll("[data-pack-deal]"),function(b){
     b.onclick=function(){
       var p=state.packs[+b.dataset.packDeal];p.deal=!p.deal;
-      toast(p.deal?p.name+" now has the DEAL tag":p.name+" DEAL tag removed");render();
+      savePacks(p.deal?p.name+" now has the DEAL tag":p.name+" DEAL tag removed").catch(resync);
+      render();
     };
   });
   Array.prototype.forEach.call(document.querySelectorAll("[data-pack-del]"),function(b){
@@ -746,7 +1228,8 @@ function bindActions(){
       confirmModal("Delete "+esc(p.name)+"?","This pack will be removed from the coin shop permanently.",
         "Delete Pack","red",function(){
           state.packs.splice(state.packs.indexOf(p),1);
-          toast(p.name+" has been deleted");render();
+          savePacks(p.name+" has been deleted").catch(resync);
+          render();
         });
     };
   });
@@ -754,29 +1237,30 @@ function bindActions(){
     inp.onchange=function(){
       var p=state.packs[+inp.dataset.packPkr];
       p.pkr=Math.max(10,parseInt(inp.value,10)||p.pkr);
-      toast(p.name+" price is now PKR "+fmt(p.pkr));
+      inp.value=p.pkr;
+      savePacks(p.name+" price is now PKR "+fmt(p.pkr)+" — live on the website").catch(resync);
     };
   });
   Array.prototype.forEach.call(document.querySelectorAll("[data-pack-coins]"),function(inp){
     inp.onchange=function(){
       var p=state.packs[+inp.dataset.packCoins];
       p.coins=Math.max(10,parseInt(inp.value,10)||p.coins);
-      toast(p.name+" now gives "+fmt(p.coins)+" coins");
+      inp.value=p.coins;
+      savePacks(p.name+" now gives "+fmt(p.coins)+" coins — live on the website").catch(resync);
     };
   });
   var saveJazz=$("#saveJazz");
   if(saveJazz)saveJazz.onclick=function(){
     state.site.jazzNumber=$("#jazzNumber").value.trim()||state.site.jazzNumber;
     state.site.jazzTitle=$("#jazzTitle").value.trim()||state.site.jazzTitle;
-    toast("JazzCash details saved — "+state.site.jazzNumber);
+    saveSite("JazzCash details saved — "+state.site.jazzNumber).catch(resync);
     render();
   };
   Array.prototype.forEach.call(document.querySelectorAll("[data-game-toggle]"),function(b){
     b.onclick=function(){
       var g=state.games[+b.dataset.gameToggle];g.on=!g.on;
       if(!g.on)g.live=0;
-      logAct("game","<b>"+esc(g.name)+"</b> game "+(g.on?"turned on":"turned off"));
-      toast(g.name+(g.on?" game is on — users can play":" game has been turned off"));
+      saveGames(g.name+(g.on?" game is on — users can play":" game has been turned off")).catch(resync);
       render();
     };
   });
@@ -785,7 +1269,8 @@ function bindActions(){
       var i=+b.dataset.gameSave,g=state.games[i];
       var inp=document.querySelector('[data-game-fee="'+i+'"]');
       g.fee=Math.max(0,parseInt(inp.value,10)||0);
-      toast(g.name+" entry fee set to "+g.fee+" coins");
+      inp.value=g.fee;
+      saveGames(g.name+" entry fee set to "+g.fee+" coins — live on the website").catch(resync);
     };
   });
   Array.prototype.forEach.call(document.querySelectorAll("[data-close-room]"),function(b){
@@ -794,10 +1279,11 @@ function bindActions(){
       confirmModal("Close room "+esc(r.code)+"?",
         esc(r.game)+" match ("+esc(r.host)+" vs "+esc(r.guest)+") will be closed. Both players get their entry coins back.",
         "Close Room","red",function(){
-          state.rooms.splice(state.rooms.indexOf(r),1);
-          logAct("game","Room <b>"+esc(r.code)+"</b> was closed by admin");
-          toast("Room "+r.code+" closed, coins refunded");
-          render();
+          db.ref("rooms/"+r.id).remove().then(function(){
+            state.rooms.splice(state.rooms.indexOf(r),1);
+            toast("Room "+r.code+" closed");
+            render();
+          }).catch(function(e){dbFail(e);resync();});
         });
     };
   });
@@ -806,9 +1292,17 @@ function bindActions(){
     confirmModal("Reset leaderboard season?",
       "All user points reset to 0 and a fresh ranking begins. Coins and wallets are not affected.",
       "Reset Season","red",function(){
-        state.users.forEach(function(u){u.points=0;u.level=1});
-        toast("Leaderboard reset — new season started");
-        render();
+        var upd={};
+        state.users.forEach(function(u){
+          upd["users/"+u.uid+"/points"]=0;
+          upd["users/"+u.uid+"/level"]=1;
+        });
+        if(!Object.keys(upd).length){toast("No players yet — nothing to reset");return;}
+        saveUpdates(upd).then(function(){
+          state.users.forEach(function(u){u.points=0;u.level=1});
+          toast("Leaderboard reset — new season started");
+          render();
+        }).catch(resync);
       });
   };
   function bindPreview(inputId,pvId,key){
@@ -824,8 +1318,11 @@ function bindActions(){
   bindPreview("#fBtn","#pvBtn","buttonText");
   var saveContent=$("#saveContent");
   if(saveContent)saveContent.onclick=function(){
-    logAct("ok","Website text updated");
-    toast("Website text published");
+    state.site.announcement=$("#fAnn").value;
+    state.site.headline=$("#fHead").value;
+    state.site.subtext=$("#fSub").value;
+    state.site.buttonText=$("#fBtn").value;
+    saveSite("Website text published — live on the website").catch(resync);
   };
   Array.prototype.forEach.call(document.querySelectorAll("[data-accent]"),function(b){
     b.onclick=function(){
@@ -833,7 +1330,7 @@ function bindActions(){
       var a=ACCENTS[state.accent];
       document.documentElement.style.setProperty("--accent",a[0]);
       document.documentElement.style.setProperty("--accent2",a[1]);
-      toast("Brand color "+a[2]+" is set");
+      saveUpdates({"settings/accent":state.accent},"Brand color "+a[2]+" is set — live on the website").catch(resync);
       render();
     };
   });
@@ -849,8 +1346,7 @@ function bindActions(){
     state.site.jazzNumber=$("#bJazz").value.trim()||state.site.jazzNumber;
     state.site.jazzTitle=$("#bTitle").value.trim()||state.site.jazzTitle;
     $("#brandName").innerHTML=brandHTML(state.site.name);
-    logAct("ok","Branding and settings updated");
-    toast("Branding saved — "+state.site.name);
+    saveSite("Branding saved — "+state.site.name+" is live on the website").catch(resync);
     render();
   };
 }
@@ -862,7 +1358,7 @@ function render(){
   $("#main").innerHTML='<div class="view">'+VIEWS[state.view]()+"</div>";
   bindActions();
 }
-render();
+initFirebase();
 </script>
 </body>
 </html>
