@@ -378,6 +378,9 @@ var state = {
     headline: "Play Ludo & Chess. Win Points. Rule the Arena.",
     subtext: "Create your account, buy coins with JazzCash, challenge a friend with a room code and climb the leaderboard.",
     announcement: "New coin deals are live — grab your pack today",
+    announcementOn: true,
+    announcementTitle: "Important Announcement",
+    announcementMessage: "Har month ke top users ko qurandazi ke zariye cash prize diya jayega! Zyada khelo, points barhao aur leaderboard par top par aao.",
     buttonText: "Play Now",
     jazzNumber: "0301-7630603",
     jazzTitle: "Muhammad Waqas",
@@ -493,11 +496,13 @@ function normalizeRoom(id, r){
 function applySettings(sv){
   if(!sv || typeof sv !== "object") return;
   var site = (sv.site && typeof sv.site === "object") ? sv.site : {};
-  ["name","tagline","headline","subtext","announcement","buttonText","jazzNumber","jazzTitle","whatsapp"]
+  ["name","tagline","headline","subtext","announcement","announcementTitle","announcementMessage","buttonText","jazzNumber","jazzTitle","whatsapp"]
     .forEach(function(k){
       if(typeof site[k] === "string") state.site[k] = site[k];
       else if(typeof sv[k] === "string") state.site[k] = sv[k];
     });
+  if(typeof site.announcementOn === "boolean") state.site.announcementOn = site.announcementOn;
+  else if(typeof sv.announcementOn === "boolean") state.site.announcementOn = sv.announcementOn;
   var packs = sv.packs;
   if(packs && typeof packs === "object"){
     var arr = Array.isArray(packs) ? packs : Object.keys(packs).map(function(k){
@@ -536,7 +541,7 @@ function applySettings(sv){
 }
 function siteUpdates(){
   var u = { "settings/site": state.site, "settings/accent": state.accent };
-  ["name","tagline","headline","subtext","announcement","buttonText","jazzNumber","jazzTitle","whatsapp"]
+  ["name","tagline","headline","subtext","announcement","announcementOn","announcementTitle","announcementMessage","buttonText","jazzNumber","jazzTitle","whatsapp"]
     .forEach(function(k){ u["settings/" + k] = state.site[k]; });
   return u;
 }
@@ -1030,7 +1035,14 @@ function viewContent(){
   '<div class="grid2e"><section class="card"><div class="card-head"><div><h2>Homepage Text</h2>'+
   '<p class="sub">The preview updates as you type</p></div></div>'+
   '<div class="stack">'+
-    '<div class="field"><label>Announcement Banner</label><input id="fAnn" value="'+esc(s.announcement)+'"></div>'+
+    '<div class="field"><label>📢 Important Announcement (website ke top par)</label>'+
+      '<div style="display:flex;align-items:center;gap:12px;margin:4px 0 10px">'+
+        '<button type="button" class="switch'+(s.announcementOn!==false?" on":"")+'" id="fAnnOn" aria-label="Announcement on/off"></button>'+
+        '<span id="fAnnOnLbl" style="font-weight:800">'+(s.announcementOn!==false?"ON — website par nazar aa raha hai":"OFF — website par chhupa hai")+'</span>'+
+      '</div></div>'+
+    '<div class="field"><label>Announcement Title</label><input id="fAnnTitle" value="'+esc(s.announcementTitle||"Important Announcement")+'"></div>'+
+    '<div class="field"><label>Announcement Message</label><textarea id="fAnnMsg" rows="3">'+esc(s.announcementMessage||"")+'</textarea></div>'+
+    '<div class="field"><label>Announcement Banner (ticker line)</label><input id="fAnn" value="'+esc(s.announcement)+'"></div>'+
     '<div class="field"><label>Main Headline</label><textarea id="fHead">'+esc(s.headline)+"</textarea></div>"+
     '<div class="field"><label>Sub Text</label><textarea id="fSub">'+esc(s.subtext)+"</textarea></div>"+
     '<div class="field"><label>Button Text</label><input id="fBtn" value="'+esc(s.buttonText)+'"></div>'+
@@ -1312,12 +1324,25 @@ function bindActions(){
       var pv=$(pvId); if(pv)pv.textContent=inp.value;
     };
   }
+  var fAnnOn=$("#fAnnOn");
+  if(fAnnOn)fAnnOn.onclick=function(){
+    state.site.announcementOn = state.site.announcementOn===false ? true : false;
+    fAnnOn.classList.toggle("on", state.site.announcementOn);
+    var lbl=$("#fAnnOnLbl");
+    if(lbl)lbl.textContent = state.site.announcementOn ? "ON — website par nazar aa raha hai" : "OFF — website par chhupa hai";
+  };
+  var fAnnTitle=$("#fAnnTitle");
+  if(fAnnTitle)fAnnTitle.oninput=function(){ state.site.announcementTitle=fAnnTitle.value; };
+  var fAnnMsg=$("#fAnnMsg");
+  if(fAnnMsg)fAnnMsg.oninput=function(){ state.site.announcementMessage=fAnnMsg.value; };
   bindPreview("#fAnn","#pvAnn","announcement");
   bindPreview("#fHead","#pvHead","headline");
   bindPreview("#fSub","#pvSub","subtext");
   bindPreview("#fBtn","#pvBtn","buttonText");
   var saveContent=$("#saveContent");
   if(saveContent)saveContent.onclick=function(){
+    if($("#fAnnTitle"))state.site.announcementTitle=$("#fAnnTitle").value;
+    if($("#fAnnMsg"))state.site.announcementMessage=$("#fAnnMsg").value;
     state.site.announcement=$("#fAnn").value;
     state.site.headline=$("#fHead").value;
     state.site.subtext=$("#fSub").value;
